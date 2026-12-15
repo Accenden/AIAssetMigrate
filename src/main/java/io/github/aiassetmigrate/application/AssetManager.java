@@ -185,6 +185,9 @@ public interface AssetManager {
     /** Loads a saved plan for inspection; status alone is not execution authority. */
     MigrationPlan loadPlan(UUID planId);
 
+    /** Lists saved plan IDs for the project. */
+    List<UUID> listPlanIds(UUID projectId);
+
     /** Requires explicit user approval of the exact displayed plan version. */
     MigrationPlan approve(UUID planId, int version);
 

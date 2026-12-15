@@ -69,7 +69,9 @@ class EvalSessionTest {
         assertEquals(2, answers.size());
         assertEquals("α-01", answers.getFirst().get("id").asText());
         assertEquals("002", answers.getLast().get("id").asText());
-        assertTrue(answers.getFirst().get("output").asText().contains("8 asset(s)"));
+        String firstReply = answers.getFirst().get("output").asText();
+        assertTrue(firstReply.contains("8 asset(s) - 3 MODEL, 2 MATERIAL, 3 TEXTURE"), firstReply);
+        assertTrue(firstReply.contains("Supported targets: godot 4.3, unity 6000.0."), firstReply);
         assertTrue(answers.getLast().get("output").asText().contains("godot 4.3"));
         assertTrue(prompts.getLast().contains("8 asset(s)"));
         assertTrue(prompts.stream().noneMatch(p -> p.contains("secret-marker")));

@@ -1412,6 +1412,16 @@ public final class DefaultAssetManager implements AssetManager, AutoCloseable {
             throw new UncheckedIOException("Cannot load plan " + planId, e);
         }
     }
+
+    @Override public List<UUID> listPlanIds(UUID projectId) {
+        ensureOpen();
+        try {
+            return new FileMigrationPlanRepository(stateDirectory).listPlanIds(projectId);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot list plans for project " + projectId, e);
+        }
+    }
+
     @Override public MigrationPlan approve(UUID id, int version) {
         ensureOpen();
         try (ProgressLog log = new ProgressLog(planProject(id))) {

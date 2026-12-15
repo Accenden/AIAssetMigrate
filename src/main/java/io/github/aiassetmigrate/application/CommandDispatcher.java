@@ -66,8 +66,7 @@ final class CommandDispatcher {
         try {
             return switch (intent.action()) {
                 case SHOW_INVENTORY -> showInventory(project, findings);
-                case LIST_TARGETS -> result("Supported targets: " + manager.supportedTargets().stream()
-                        .map(t -> t.id() + " " + t.version()).collect(Collectors.joining(", ")) + ".", findings);
+                case LIST_TARGETS -> result("Supported targets: " + targets() + ".", findings);
                 case ANALYZE -> analyze(project, intent, findings);
                 case CHECK_COMPATIBILITY -> compatibility(project, intent, findings);
                 case PREVIEW_ORGANIZATION -> preview(project, findings);
@@ -99,7 +98,7 @@ final class CommandDispatcher {
                 + ", coverage " + (inventory.hasCompleteCoverage() ? "complete" : "partial") + "): "
                 + inventory.project().assets().size() + " asset(s)" + (types.isEmpty() ? "" : " - " + types.entrySet().stream()
                 .map(e -> e.getValue() + " " + e.getKey()).collect(Collectors.joining(", "))) + "; "
-                + inventory.findings().size() + " scan finding(s).", findings);
+                + inventory.findings().size() + " scan finding(s). Supported targets: " + targets() + ".", findings);
     }
 
     private AssetManager.CommandResult analyze(UUID project, AIEngine.Intent intent, List<Finding> findings) {
@@ -170,9 +169,22 @@ final class CommandDispatcher {
     }
 
     private AssetManager.CommandResult showPlan(UUID project, AIEngine.Intent intent, List<Finding> findings) {
-        Optional<UUID> planId = uuid(intent.parameters().get("planId"));
-        if (planId.isEmpty()) return clarify("Which plan ID?", findings);
-        MigrationPlan plan = manager.loadPlan(planId.get());
+        String requestedId = intent.parameters().get("planId");
+        UUID planId;
+        if (requestedId == null || requestedId.isBlank()) {
+            List<UUID> planIds = manager.listPlanIds(project);
+            if (planIds.isEmpty()) return result("No draft plans exist yet for this project.", findings);
+            if (planIds.size() > 1) return clarify("Which plan ID? " + availablePlans(planIds), findings);
+            planId = planIds.getFirst();
+        } else {
+            Optional<UUID> parsedId = uuid(requestedId);
+            if (parsedId.isEmpty()) {
+                return result("Plan " + requestedId + " was not found in this project. "
+                        + availablePlans(manager.listPlanIds(project)), findings);
+            }
+            planId = parsedId.get();
+        }
+        MigrationPlan plan = manager.loadPlan(planId);
         if (!plan.projectId().equals(project)) return otherProject("Plan", findings);
         findings.addAll(plan.findings());
         return new AssetManager.CommandResult("Plan " + plan.id() + " version " + plan.version() + ": " + plan.status()
@@ -476,6 +488,11 @@ final class CommandDispatcher {
         if (id == null || version == null) return Optional.empty();
         return manager.supportedTargets().stream()
                 .filter(t -> t.id().equalsIgnoreCase(id) && t.version().equals(version)).findFirst();
+    }
+
+    private static String availablePlans(List<UUID> planIds) {
+        return planIds.isEmpty() ? "No draft plans exist yet."
+                : "Available plan IDs: " + planIds.stream().map(UUID::toString).collect(Collectors.joining(", ")) + ".";
     }
 
     private String targets() {

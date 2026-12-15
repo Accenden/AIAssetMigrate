@@ -127,6 +127,37 @@ class AgentWorkflowIntegrationTest {
         }
     }
 
+    @Test void showPlanWithoutIdUsesSavedPlansForTheProject() throws Exception {
+        try (var manager = new DefaultAssetManager(directory.resolve("state"))) {
+            UUID project = importChain(manager);
+            String request = "What is the draft plan status?";
+            String reply = "{\"action\":\"SHOW_PLAN\"}";
+
+            var none = ask(manager, project, request, reply);
+            assertEquals("No draft plans exist yet for this project.", none.message());
+            assertTrue(none.draftPlan().isEmpty());
+
+            // KUMA run 51c92e56: a made-up, non-UUID plan ID must be reported as missing, not re-asked.
+            var invented = ask(manager, project, "Report the status of plan PLAN-2025-03-11-001.",
+                    "{\"action\":\"SHOW_PLAN\",\"parameters\":{\"planId\":\"PLAN-2025-03-11-001\"}}");
+            assertEquals("Plan PLAN-2025-03-11-001 was not found in this project. No draft plans exist yet.",
+                    invented.message());
+            assertTrue(invented.draftPlan().isEmpty());
+
+            MigrationPlan first = manager.createPlan(project, UNITY, output);
+            var one = ask(manager, project, request, reply);
+            assertEquals(first, one.draftPlan().orElseThrow());
+            assertTrue(one.message().contains(first.id() + " version " + first.version() + ": DRAFT"), one.message());
+
+            MigrationPlan second = manager.createPlan(project, UNITY, output);
+            var multiple = ask(manager, project, request, reply);
+            assertTrue(codes(multiple.findings()).contains("COMMAND_CLARIFICATION"));
+            assertTrue(multiple.draftPlan().isEmpty());
+            assertTrue(multiple.message().contains(first.id().toString()), multiple.message());
+            assertTrue(multiple.message().contains(second.id().toString()), multiple.message());
+        }
+    }
+
     @Test void compatibilityExplanationsKeepEveryRuleFinding() throws Exception {
         try (var manager = new DefaultAssetManager(directory.resolve("state"))) {
             UUID project = importChain(manager);

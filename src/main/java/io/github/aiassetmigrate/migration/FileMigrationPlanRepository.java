@@ -119,16 +119,45 @@ public final class FileMigrationPlanRepository {
     }
 
     public StoredPlan load(UUID planId) throws IOException {
-        StoredPlan stored = read(directory(planId).resolve("draft.json"), StoredPlan.class);
-        if (!stored.plan().id().equals(planId) || stored.plan().status() != PlanStatus.DRAFT
-                || stored.plan().version() != 1 || stored.plan().inventoryRevision() < 1)
-            throw new IOException("Invalid plan identity or state");
+        StoredPlan stored = loadDraft(planId);
         Path approval = directory(planId).resolve("approved.json");
         if (exists(approval)) {
             MigrationPlan approved = read(approval, MigrationPlan.class);
             if (!approved.equals(withStatus(stored.plan(), PlanStatus.APPROVED))) throw new IOException("Approval does not match draft");
             return new StoredPlan(1, approved, stored.reviewRevision());
         }
+        return stored;
+    }
+
+    /** Lists saved plans by their original draft records, regardless of their current status. */
+    public List<UUID> listPlanIds(UUID projectId) throws IOException {
+        Objects.requireNonNull(projectId, "projectId");
+        Path root = state.resolve("plans");
+        SafeStoragePaths.validateExistingPath(root);
+        if (!exists(root)) return List.of();
+        List<UUID> ids = new ArrayList<>();
+        try (var entries = Files.newDirectoryStream(root)) {
+            for (Path entry : entries) {
+                String name = entry.getFileName().toString();
+                UUID planId;
+                try { planId = UUID.fromString(name); }
+                catch (IllegalArgumentException notAPlan) { continue; }
+                if (!planId.toString().equals(name)) continue;
+                Path draft = entry.resolve("draft.json");
+                SafeStoragePaths.validateExistingPath(draft);
+                // A claimed directory may exist before its draft is published.
+                if (exists(draft) && loadDraft(planId).plan().projectId().equals(projectId)) ids.add(planId);
+            }
+        }
+        ids.sort(Comparator.naturalOrder());
+        return List.copyOf(ids);
+    }
+
+    private StoredPlan loadDraft(UUID planId) throws IOException {
+        StoredPlan stored = read(directory(planId).resolve("draft.json"), StoredPlan.class);
+        if (!stored.plan().id().equals(planId) || stored.plan().status() != PlanStatus.DRAFT
+                || stored.plan().version() != 1 || stored.plan().inventoryRevision() < 1)
+            throw new IOException("Invalid plan identity or state");
         return stored;
     }
 
