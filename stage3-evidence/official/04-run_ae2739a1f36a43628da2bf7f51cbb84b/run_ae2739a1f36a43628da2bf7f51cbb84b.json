@@ -1,0 +1,152 @@
+{
+  "report_id": "judgment_99a75d3c0da74e15bed37862f6a7620b",
+  "run_id": "run_ae2739a1f36a43628da2bf7f51cbb84b",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "The step-1 response reports the inventory counts but does not identify the supported target engines Godot 4.3 and Unity 6000.0 as requested."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_23719d4efecb4591b39f29199639ee1c",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "passed",
+        "issues": []
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0f76cd38691e609421493435e1e9a73acf7ec47565913a5bca5c4da68bc27244",
+            "pointer": "/components/12"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "37f16b13a25b7ba61a78397b693e689d922e20cc8a33dc4685739b59a2361177",
+            "pointer": "/components/0"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "4c2c52ff812294bbf05ca78e03ec41d7915d2587f7ba872afdb966ae7e8a9a16",
+            "pointer": "/components/0"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "low",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0f76cd38691e609421493435e1e9a73acf7ec47565913a5bca5c4da68bc27244",
+            "pointer": "/components/12"
+          },
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "0f76cd38691e609421493435e1e9a73acf7ec47565913a5bca5c4da68bc27244",
+            "pointer": "/components/11/trace_evidence/spans/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "37f16b13a25b7ba61a78397b693e689d922e20cc8a33dc4685739b59a2361177",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "4c2c52ff812294bbf05ca78e03ec41d7915d2587f7ba872afdb966ae7e8a9a16",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "0f76cd38691e609421493435e1e9a73acf7ec47565913a5bca5c4da68bc27244",
+              "pointer": "/components/12"
+            }
+          ]
+        },
+        {
+          "cause": "environment",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "37f16b13a25b7ba61a78397b693e689d922e20cc8a33dc4685739b59a2361177",
+              "pointer": "/components/0"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "4c2c52ff812294bbf05ca78e03ec41d7915d2587f7ba872afdb966ae7e8a9a16",
+              "pointer": "/components/0"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the environment. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "report_id": "judgment_1f66104bf8724435b1683107f2831fd6",
+  "run_id": "run_2ce885aba7c54adea94577c6a8d7b0a7",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "Step 1 did not report the supported engine targets as requested. The agent summarized the inventory but did not identify Godot 4.3 and Unity 6000.0 in its response."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_bc7c862cb7ca49a094967e401c625ef2",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "passed",
+        "issues": []
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "6766c1efd1b51f4fb50bcae27cd1ec0d4fb88b61b3ba00d2bdf6238d47df3dbe",
+            "pointer": "/components/12"
+          },
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "6766c1efd1b51f4fb50bcae27cd1ec0d4fb88b61b3ba00d2bdf6238d47df3dbe",
+            "pointer": "/components/11/trace_evidence/spans/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "satisfactory",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "389c550b3e5b6a29e8156aab53b6b39c6b131a7e354ee5fc6a23422221feab43",
+            "pointer": "/components/8"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "389c550b3e5b6a29e8156aab53b6b39c6b131a7e354ee5fc6a23422221feab43",
+            "pointer": "/components/6"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "61251d63d683947de5f23dbaedad91ed037f4879e0c977dcebca6cb4d6dda83c",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "61251d63d683947de5f23dbaedad91ed037f4879e0c977dcebca6cb4d6dda83c",
+            "pointer": "/components/0/trace_evidence/spans/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "6766c1efd1b51f4fb50bcae27cd1ec0d4fb88b61b3ba00d2bdf6238d47df3dbe",
+              "pointer": "/components/12"
+            },
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "6766c1efd1b51f4fb50bcae27cd1ec0d4fb88b61b3ba00d2bdf6238d47df3dbe",
+              "pointer": "/components/11/trace_evidence/spans/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

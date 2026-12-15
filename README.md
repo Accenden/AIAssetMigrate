@@ -275,6 +275,26 @@ run IDs for Stage 3. The step limit controls turns within one Case. Preserve the
 Judge statuses and any evidence gaps, including missing model or tool records.
 Raw results are ignored by Git. Publish reviewed, redacted copies separately.
 
+If the hosted Judge fails after every input was answered (for example `ServiceError ...
+not an input error`), do not start a new Case. The accepted judgment request can be
+resumed inside the image, which writes the report to `results/.kuma/reports/run_<id>.json`:
+
+```powershell
+$r = (Resolve-Path course-demo\results).Path
+docker run --rm --mount "type=bind,source=$r,target=/results" aiassetmigrate:kuma `
+  kuma requests list --repo-path /workspace --storage-path /results
+docker run --rm -e KUMA_API_KEY --mount "type=bind,source=$r,target=/results" aiassetmigrate:kuma `
+  kuma requests resume --repo-path /workspace --storage-path /results <client_request_id>
+```
+
+### Stage 3 results
+
+The [Stage 3 report](stage3-report.pdf) ([Word](stage3-report.docx)) covers the setup,
+Codex collaboration, tests, the ten official Case reviews and the retests. Reviewed
+evidence for each Case (Case, Judge report, step submissions and a readable digest) is in
+[stage3-evidence/](stage3-evidence/). Commit `a5f6578` was evaluated; `bb17456` holds
+the fixes that were retested.
+
 ## What it supports
 
 | | |
