@@ -289,7 +289,7 @@ docker run --rm -e KUMA_API_KEY --mount "type=bind,source=$r,target=/results" ai
 
 ### Stage 3 results
 
-The [Stage 3 report](stage3-report.pdf) ([Word](stage3-report.docx)) covers the setup,
+The [Stage 3 report](stage3-report.pdf) covers the setup,
 Codex collaboration, tests, the ten official Case reviews and the retests. Reviewed
 evidence for each Case (Case, Judge report, step submissions and a readable digest) is in
 [stage3-evidence/](stage3-evidence/). Commit `a5f6578` was evaluated; `bb17456` holds
