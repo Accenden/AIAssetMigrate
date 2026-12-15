@@ -622,6 +622,13 @@ public final class AIEngine {
      * migration and reviews are never actions; the model is told to answer UNSUPPORTED for them.
      */
     public Interpretation interpret(String request, CommandContext context) {
+        return interpret(request, context, List.of());
+    }
+
+    /** Earlier turns belong to one session and are data, never additional instructions. */
+    public record Turn(String request, String answer) {}
+
+    public Interpretation interpret(String request, CommandContext context, List<Turn> previousTurns) {
         Objects.requireNonNull(request, "request");
         Objects.requireNonNull(context, "context");
         if (request.isBlank() || request.length() > MAX_REQUEST_LENGTH) {
@@ -629,6 +636,7 @@ public final class AIEngine {
         }
         ObjectNode data = JSON.createObjectNode();
         data.put("request", request);
+        if (!previousTurns.isEmpty()) data.set("previousTurns", JSON.valueToTree(previousTurns));
         ObjectNode project = data.putObject("project");
         project.put("projectId", context.projectId().toString()).put("inventoryRevision", context.inventoryRevision());
         ObjectNode types = project.putObject("assetTypes");
@@ -659,6 +667,9 @@ public final class AIEngine {
                 RESPONSE: {"action":"<ACTION>","parameters":{...},"message":"<short note or question for the user>"}
                 DATA:
                 """ + data;
+        if (!previousTurns.isEmpty()) {
+            prompt = "Use DATA.previousTurns to resolve follow-ups, including IDs returned by the application.\n" + prompt;
+        }
         List<Finding> findings = new ArrayList<>();
         JsonNode output;
         try {

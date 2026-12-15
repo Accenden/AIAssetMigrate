@@ -1,6 +1,7 @@
 package io.github.aiassetmigrate.application;
 
 import io.github.aiassetmigrate.ai.AIEngine;
+import io.github.aiassetmigrate.ai.AgentTrace;
 import io.github.aiassetmigrate.domain.Asset;
 import io.github.aiassetmigrate.domain.Finding;
 import io.github.aiassetmigrate.domain.InventorySnapshot;
@@ -53,6 +54,14 @@ final class CommandDispatcher {
     }
 
     AssetManager.CommandResult dispatch(UUID project, AIEngine.Intent intent, List<Finding> interpretation) {
+        if (intent.action() == AIEngine.Action.CLARIFY || intent.action() == AIEngine.Action.UNSUPPORTED) {
+            return execute(project, intent, interpretation);
+        }
+        return AgentTrace.tool("dispatch_" + intent.action().name(), intent.parameters(),
+                () -> execute(project, intent, interpretation), AssetManager.CommandResult::message);
+    }
+
+    private AssetManager.CommandResult execute(UUID project, AIEngine.Intent intent, List<Finding> interpretation) {
         List<Finding> findings = new ArrayList<>(interpretation);
         try {
             return switch (intent.action()) {
@@ -233,7 +242,8 @@ final class CommandDispatcher {
         Gathered gathered = new Gathered();
         AIEngine.Toolbox tools = (tool, parameters) -> {
             try {
-                return observe(project, target.get(), revision, tool, parameters, paths, gathered);
+                return AgentTrace.tool(tool.name(), parameters,
+                        () -> observe(project, target.get(), revision, tool, parameters, paths, gathered), JsonNode::toString);
             } catch (RuntimeException e) {
                 findings.add(finding(Finding.Severity.WARNING, "COMMAND_FAILED", tool + " failed: " + message(e)));
                 throw e;

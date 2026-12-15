@@ -18,3 +18,9 @@
 # Local Obsidian draft of the Stage 2 implementation report
 /stage2-report.md
 /stage2-uml/
+
+# Local KUMA catalog, build output and unreviewed run evidence
+/catalog.json
+/course-demo/my-agent.jar
+/course-demo/results/
+/course-demo/__pycache__/

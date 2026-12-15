@@ -1,6 +1,8 @@
 package io.github.aiassetmigrate.application;
 
 import io.github.aiassetmigrate.domain.*;
+import io.github.aiassetmigrate.ai.AIEngine;
+import io.github.aiassetmigrate.ai.LLMClient;
 import io.github.aiassetmigrate.analysis.CategoryAnalyzer;
 import io.github.aiassetmigrate.analysis.MaterialAnalysis;
 import io.github.aiassetmigrate.analysis.OrganizationPreview;
@@ -1657,21 +1659,33 @@ public final class DefaultAssetManager implements AssetManager, AutoCloseable {
                         Finding.Severity.WARNING, "AI_UNAVAILABLE", "No model was supplied for this request")));
     }
 
-    @Override public CommandResult command(UUID id, String request, io.github.aiassetmigrate.ai.LLMClient assistant) {
+    @Override public CommandResult command(UUID id, String request, LLMClient assistant) {
+        return command(id, request, assistant, List.of(), Optional.empty());
+    }
+
+    /** Stateful callers can supply earlier turns and confine draft paths to one output folder. */
+    public CommandResult command(UUID id, String request, LLMClient assistant, List<AIEngine.Turn> previousTurns,
+                                 Optional<Path> allowedOutput) {
         ensureOpen();
         Objects.requireNonNull(assistant, "assistant");
         requireRequest(request);
         InventorySnapshot inventory = loadInventory(id);
         Map<String, Integer> types = new HashMap<>();
         inventory.project().assets().forEach(asset -> types.merge(asset.type().name(), 1, Integer::sum));
-        var context = new io.github.aiassetmigrate.ai.AIEngine.CommandContext(id, inventory.project().inventoryRevision(),
+        var context = new AIEngine.CommandContext(id, inventory.project().inventoryRevision(),
                 types, supportedTargets());
-        var interpretation = new io.github.aiassetmigrate.ai.AIEngine(assistant).interpret(request, context);
+        var interpretation = new AIEngine(assistant).interpret(request, context, previousTurns);
         if (interpretation.intent().isEmpty()) {
             return new CommandResult("The request could not be interpreted; no action was taken. Rephrase it or use the explicit commands.",
                     Optional.empty(), interpretation.findings());
         }
-        return new CommandDispatcher(this, assistant, request).dispatch(id, interpretation.intent().get(), interpretation.findings());
+        var intent = interpretation.intent().get();
+        String output = intent.parameters().get("output");
+        if (allowedOutput.isPresent() && output != null && !allowedOutput.get().toString().equals(output)) {
+            return new CommandResult("Only " + allowedOutput.get() + " is available for drafts in this session. "
+                    + "Please specify that folder.", Optional.empty(), interpretation.findings());
+        }
+        return new CommandDispatcher(this, assistant, request).dispatch(id, intent, interpretation.findings());
     }
 
     private static void requireRequest(String request) {

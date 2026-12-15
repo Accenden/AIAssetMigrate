@@ -1,0 +1,8 @@
+**
+!course-demo/Dockerfile
+!course-demo/my-agent.jar
+!course-demo/requirement.md
+!course-demo/evaluate.py
+!course-demo/preflight.py
+!course-demo/java_session.py
+!test-env/samples/clean/**

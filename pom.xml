@@ -15,6 +15,7 @@
         <picocli.version>4.7.6</picocli.version>
         <jackson.version>2.18.2</jackson.version>
         <nimbus.version>10.10</nimbus.version>
+        <otel.version>1.68.0</otel.version>
         <!-- LWJGL bundles Assimp (6.0.5 as of 3.4.2) for model conversion; natives are picked by OS profile below. -->
         <lwjgl.version>3.4.3</lwjgl.version>
         <lwjgl.natives>natives-windows</lwjgl.natives>
@@ -29,6 +30,12 @@
         </dependencies>
     </dependencyManagement>
     <dependencies>
+        <dependency>
+            <groupId>io.opentelemetry</groupId><artifactId>opentelemetry-sdk-trace</artifactId><version>${otel.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId><artifactId>opentelemetry-exporter-otlp</artifactId><version>${otel.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.lwjgl</groupId><artifactId>lwjgl</artifactId>
         </dependency>
@@ -124,6 +131,18 @@
         </plugins>
     </build>
     <profiles>
+        <profile>
+            <!-- Include the Docker runtime alongside the host natives in the evaluation JAR. -->
+            <id>kuma-linux</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.lwjgl</groupId><artifactId>lwjgl</artifactId><classifier>natives-linux</classifier><scope>runtime</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.lwjgl</groupId><artifactId>lwjgl-assimp</artifactId><classifier>natives-linux</classifier><scope>runtime</scope>
+                </dependency>
+            </dependencies>
+        </profile>
         <profile>
             <id>lwjgl-natives-linux</id>
             <activation><os><family>unix</family><name>Linux</name><arch>amd64</arch></os></activation>

@@ -205,6 +205,76 @@ Findings (4):
 To act on the proposals, run the `review` lines you agree with, then `plan`, `approve` and
 `migrate` as shown in [Command line](#command-line).
 
+## Stage 3 KUMA evaluation
+
+Run these PowerShell commands from the repository root with JDK 21 on PATH, Python 3.10+
+and Docker Desktop running Linux containers on x86-64. Use the existing ChatGPT sign-in
+and model selection described above. The KUMA SDK runs in Python. The agent runs in Java.
+
+### Build and test
+
+```powershell
+java -version
+.\mvnw.cmd -Pkuma-linux verify
+Copy-Item .\target\AIAssetMigrate.jar .\course-demo\my-agent.jar
+java -jar .\course-demo\my-agent.jar auth status
+docker build -f course-demo/Dockerfile -t aiassetmigrate:kuma .
+```
+
+The Maven profile includes Linux x86-64 libraries alongside the Windows libraries.
+Repeat the build and copy after Java changes. Rebuild the image after changing the JAR,
+sample, runner or [agent profile](course-demo/requirement.md).
+
+### Check a session
+
+```powershell
+python .\course-demo\run.py preflight
+```
+
+This starts a temporary Java process on the host that uses the saved account. Only a
+model description, prompts and replies cross a temporary shared folder. The container
+gets a separate folder for results. Each Case starts `java -jar my-agent.jar --eval-session`
+in the container, imports [the eight sample assets](test-env/samples/clean) and keeps
+one asset manager, draft store and conversation until EOF. Drafts are restricted to
+`/workspace/output`. The agent exchanges one UTF-8 JSON line per turn, echoes the input
+ID and sends diagnostics to stderr.
+
+The default check asks for Godot 4.3 compatibility, then repeats the check without
+naming the target. Inspect both answers and the model/tool capture notes. A successful
+execution prints `Preflight: execution PASS`. The check uses the signed-in model's
+allowance and skips hosted KUMA generation and judging. To change the questions,
+set `$env:PREFLIGHT_INPUTS` to a JSON array of one to ten strings.
+
+For a Windows development check before Docker is available, install the pinned SDK
+once in a virtual environment and run the same bridge with a temporary workspace.
+
+```powershell
+python -m venv test-env\local\kuma\.venv
+& .\test-env\local\kuma\.venv\Scripts\python.exe -m pip install "kuma-defuzex[otlp]==0.3.10"
+& .\test-env\local\kuma\.venv\Scripts\python.exe .\course-demo\run.py local
+```
+
+### Generate and judge one official Case
+
+After Docker preflight succeeds, use a course key with SDK access, case generation and
+evaluation enabled. Each invocation of `evaluate` spends KUMA credits. The host runner
+passes the key to the container's Python process and strips it from both Java processes.
+
+```powershell
+$secret = Read-Host 'KUMA key' -AsSecureString
+$env:KUMA_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password.Trim()
+$env:KUMA_MAX_STEPS = '3'
+python .\course-demo\run.py evaluate
+Remove-Item Env:KUMA_API_KEY
+```
+
+Look for `Run state: report_ready` and pair `course-demo/results/run_<id>-case.json`
+with `course-demo/results/run_<id>.json`. Review step evidence under
+`course-demo/results/.kuma/runs/<id>/submissions/`. Count ten distinct completed
+run IDs for Stage 3. The step limit controls turns within one Case. Preserve the original
+Judge statuses and any evidence gaps, including missing model or tool records.
+Raw results are ignored by Git. Publish reviewed, redacted copies separately.
+
 ## What it supports
 
 | | |
